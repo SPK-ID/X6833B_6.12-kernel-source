@@ -62,7 +62,7 @@ jobs:
       - name: Build X678B board modules (panel nt37703, focaltech ft3519, rt9471)
         run: |
           set -o pipefail
-          x678b/build_x678b_ci.sh --ws "$RUNNER_TEMP/kleaf" --mws "$RUNNER_TEMP/mtk/kernel" \
+          x678b/build_x678b_ci.sh --ws "$RUNNER_TEMP/kleaf" --mws "$RUNNER_TEMP/mtk" \
             --jobs "$(nproc)" --only panel-nt37703 ft3519 rt9471 2>&1 \
             | tee "$RUNNER_TEMP/x678b-report/bsp-build.log"
       - name: Collect built modules

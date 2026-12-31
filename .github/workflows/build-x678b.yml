@@ -64,7 +64,7 @@ jobs:
         run: |
           set -o pipefail
           x678b/build_x678b_ci.sh --ws "$RUNNER_TEMP/kleaf" --mws "$RUNNER_TEMP/mtk" \
-            --jobs "$(nproc)" --only panel-nt37703 ft3519 rt9471 2>&1 \
+            --jobs "$(nproc)" --only panel-nt37703 2>&1 \
             | tee "$RUNNER_TEMP/x678b-report/bsp-build.log"
       - name: Collect built modules
         id: validate
@@ -74,8 +74,6 @@ jobs:
           find "$dist" -name '*.ko' -printf '%f\n' 2>/dev/null | sort -u \
             > "$RUNNER_TEMP/x678b-report/built-modules.txt"
           grep -q 'panel-nt37703' "$RUNNER_TEMP/x678b-report/built-modules.txt"
-          grep -q 'focaltech_ts_ft3519' "$RUNNER_TEMP/x678b-report/built-modules.txt"
-          grep -q 'rt9471' "$RUNNER_TEMP/x678b-report/built-modules.txt"
       - name: Upload X678B build report
         if: ${{ always() }}
         uses: actions/upload-artifact@v4

@@ -35,6 +35,7 @@ export OUT_DIR="out/x678b/KLEAF_OBJ" DIST_DIR="out/x678b/KLEAF_OBJ/dist"
 export DEFCONFIG_OVERLAYS="entry_level.config x678b_mt6789_overlay.config"
 export PROJECT="mgk_64_k612" ARCH="arm64" MODE="ack"
 export SANDBOX_ARGS="--allow_yanked_versions=all --check_direct_dependencies=off --keep_going"
+mkdir -p "$OUT_DIR"
 set +e
 set -x
 source "${DEVICE_MODULES_DIR}/kernel/kleaf/_setup_env.sh"

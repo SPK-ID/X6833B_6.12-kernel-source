@@ -48,11 +48,13 @@ KLEAF_ARGS=(${DEBUG_ARGS:-} ${SANDBOX_ARGS} --config=stamp --repo_manifest="${RO
   "--//build/bazel_mgk_rules:kernel_version=${KERNEL_VERSION_NUM}" --experimental_optimize_ddk_config_actions
   "--user_ddk_unsafe_headers=//${DEVICE_MODULES_DIR}:mtk_use_gki_unsafe_headers" "--jobs=${JOBS}")
 
+# define_mgk_ddk_ko expands targets to {name}.{project}.{version}.{build}.
+SFX="${PROJECT}.${KERNEL_VERSION_NUM}.${MODE}"
 # Default: the three X678B board modules plus the transsion core set.
 DEFAULT_TARGETS=(
-  "//${DEVICE_MODULES_DIR}/drivers/gpu/drm/panel:panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b"
-  "//${DEVICE_MODULES_DIR}/drivers/input/touchscreen/focaltech/ft3519:focaltech_ts_ft3519"
-  "//${DEVICE_MODULES_DIR}/drivers/power/supply:rt9471"
+  "//${DEVICE_MODULES_DIR}/drivers/gpu/drm/panel:panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b.${SFX}"
+  "//${DEVICE_MODULES_DIR}/drivers/input/touchscreen/focaltech/ft3519:focaltech_ts_ft3519.${SFX}"
+  "//${DEVICE_MODULES_DIR}/drivers/power/supply:rt9471.${SFX}"
 )
 targets=()
 if [[ ${#ONLY[@]} -eq 0 ]]; then
@@ -61,11 +63,11 @@ else
   for t in "${ONLY[@]}"; do
     case "$t" in
       panel-nt37703|panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b)
-        targets+=("//${DEVICE_MODULES_DIR}/drivers/gpu/drm/panel:panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b") ;;
+        targets+=("//${DEVICE_MODULES_DIR}/drivers/gpu/drm/panel:panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b.${SFX}") ;;
       focaltech_ts_ft3519|ft3519)
-        targets+=("//${DEVICE_MODULES_DIR}/drivers/input/touchscreen/focaltech/ft3519:focaltech_ts_ft3519") ;;
+        targets+=("//${DEVICE_MODULES_DIR}/drivers/input/touchscreen/focaltech/ft3519:focaltech_ts_ft3519.${SFX}") ;;
       rt9471)
-        targets+=("//${DEVICE_MODULES_DIR}/drivers/power/supply:rt9471") ;;
+        targets+=("//${DEVICE_MODULES_DIR}/drivers/power/supply:rt9471.${SFX}") ;;
       /*) targets+=("$t") ;;
       *) die "unknown target: $t" ;;
     esac

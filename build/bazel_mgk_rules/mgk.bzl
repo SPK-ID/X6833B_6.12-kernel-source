@@ -154,6 +154,7 @@ def define_mgk(
             mgk_defconfig_overlays.append(o)
 
     x6833b_port = "x6833b_mt6789_overlay.config" in mgk_defconfig_overlays
+    x678b_port = "x678b_mt6789_overlay.config" in mgk_defconfig_overlays
     ack_excluded_modules = [
         "net/tls/tls.ko",
         "drivers/android/rust_binder.ko",
@@ -166,6 +167,9 @@ def define_mgk(
         ack_excluded_modules += _X6833B_ACK_BASE_MODULES
         # X6833B builds the DDK version in the customer module install.
         # The generic in-tree driver is disabled in its config overlay.
+        ack_excluded_modules += ["drivers/soc/mediatek/mtk-socinfo.ko"]
+    if x678b_port:
+        # Same as X6833B: the overlay disables the generic in-tree mtk-socinfo.
         ack_excluded_modules += ["drivers/soc/mediatek/mtk-socinfo.ko"]
 
     mgk_defconfig = defconfig

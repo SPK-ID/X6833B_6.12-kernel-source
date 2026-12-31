@@ -1,0 +1,84 @@
+name: X678B MediaTek 6.12 BSP build
+
+on:
+  push:
+    branches: [x6833b-oss-6.12, x678b]
+    paths:
+      - .github/workflows/build-x678b.yml
+      - x678b/**
+      - kernel_device_modules-6.12/arch/arm64/boot/dts/mediatek/x678b_*
+      - kernel_device_modules-6.12/kernel/configs/x678b_mt6789_overlay.config
+      - kernel_device_modules-6.12/kernel/kleaf/mgk_64.bzl
+      - kernel_device_modules-6.12/drivers/gpu/drm/panel/panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b.c
+      - kernel_device_modules-6.12/drivers/gpu/drm/panel/panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b.h
+      - arch/arm64/configs/x678b_kleaf.fragment
+      - rs4/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: x678b-bsp-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mtk6789:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      X678B_BSP_OVERLAYS: 'entry_level.config x678b_mt6789_overlay.config'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - name: Check out the port
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare toolchain dependencies and build space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h "$RUNNER_TEMP"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends device-tree-compiler kmod \
+            build-essential clang bc bison flex git lz4 rsync unzip zip libelf-dev libssl-dev cpio \
+            openssl python3-pyelftools zstd lld llvm e2fsprogs qemu-system-arm
+          repo_dir="$RUNNER_TEMP/git-repo"
+          git init -q "$repo_dir"
+          git -C "$repo_dir" fetch -q --depth=1 https://gerrit.googlesource.com/git-repo 16f1a021f00cb62b8cc8b46e60b4a62060a37dac
+          git -C "$repo_dir" checkout -q FETCH_HEAD
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -s "$repo_dir/repo" "$RUNNER_TEMP/bin/repo"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Validate X678B device tree
+        run: |
+          mkdir -p "$RUNNER_TEMP/x678b-report"
+          x678b/check-dt.sh "$RUNNER_TEMP/x678b-report/device-tree"
+          grep -Fx "$(grep '^CONFIG_LOCALVERSION=' arch/arm64/configs/x678b_kleaf.fragment)" \
+            kernel_device_modules-6.12/kernel/configs/x678b_mt6789_overlay.config
+      - name: Prepare the pinned MediaTek Kleaf workspace
+        run: |
+          set -o pipefail
+          rs4/fetch-workspace.sh --ws "$RUNNER_TEMP/kleaf" --jobs 4 2>&1 | tee "$RUNNER_TEMP/x678b-report/workspace.log"
+          rs4/setup-modules-ws.sh --kws "$RUNNER_TEMP/kleaf" --mws "$RUNNER_TEMP/mtk" 2>&1 | tee -a "$RUNNER_TEMP/x678b-report/workspace.log"
+          df -h "$RUNNER_TEMP"
+      - name: Build X678B board modules (panel nt37703, focaltech ft3519, rt9471)
+        run: |
+          set -o pipefail
+          x678b/build_x678b_ci.sh --ws "$RUNNER_TEMP/kleaf" --mws "$RUNNER_TEMP/mtk/kernel" \
+            --jobs "$(nproc)" --only panel-nt37703 ft3519 rt9471 2>&1 \
+            | tee "$RUNNER_TEMP/x678b-report/bsp-build.log"
+      - name: Collect built modules
+        id: validate
+        run: |
+          set -o pipefail
+          dist="$RUNNER_TEMP/mtk/kernel/out/x678b/KLEAF_OBJ/dist"
+          find "$dist" -name '*.ko' -printf '%f\n' 2>/dev/null | sort -u \
+            > "$RUNNER_TEMP/x678b-report/built-modules.txt"
+          grep -q 'panel-nt37703' "$RUNNER_TEMP/x678b-report/built-modules.txt"
+          grep -q 'focaltech_ts_ft3519' "$RUNNER_TEMP/x678b-report/built-modules.txt"
+          grep -q 'rt9471' "$RUNNER_TEMP/x678b-report/built-modules.txt"
+      - name: Upload X678B build report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: x678b-6.12-bsp-report
+          path: ${{ runner.temp }}/x678b-report/
+          if-no-files-found: warn

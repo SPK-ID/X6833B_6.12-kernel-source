@@ -10,3 +10,5 @@ obj-$(CONFIG_DRM_PANEL_BOE_TV106C9MLL0) += ocp2138_i2c.o
 obj-$(CONFIG_DRM_PANEL_MAXIAM_MAX96851) += panel-maxiam-max96851.o
 
 ccflags-$(CONFIG_DRM_MEDIATEK_PANEL) += -I$(DEVICE_MODULES_PATH)/drivers/leds/
+
+obj-$(CONFIG_DRM_PANEL_NT37703_FHDP_DSI_VDO_TM_PANDA_X678B) += panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b.o

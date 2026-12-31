@@ -196,3 +196,6 @@ sphinx_*/
 
 # rs4/ build outputs
 /out/
+
+# X678B stock blobs (never publish vendor binaries)
+/x678b/stock/

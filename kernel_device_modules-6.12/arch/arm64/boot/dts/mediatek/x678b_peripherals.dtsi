@@ -1,0 +1,337 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* X678B Android 14. Peripheral overlay derived from the stock X678B dtbo. */
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/phy/phy.h>
+
+/* Goodix is not fitted on X678B; the FocalTech FT3519 below is the touch IC. */
+&touch_panel {
+	status = "disabled";
+};
+
+&touch {
+	status = "disabled";
+};
+
+&i2c0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
+	status = "okay";
+
+	focaltech@38 {
+		compatible = "focaltech,fts";
+		reg = <0x38>;
+		pinctrl-names = "default", "ts_int_active", "ts_reset_active",
+				"ts_int_suspend", "ts_reset_suspend";
+		pinctrl-0 = <&x678b_ctp_pins_default>;
+		pinctrl-1 = <&x678b_ctp_ts_int_active>;
+		pinctrl-2 = <&x678b_ctp_ts_reset_active>;
+		pinctrl-3 = <&x678b_ctp_ts_int_suspend>;
+		pinctrl-4 = <&x678b_ctp_ts_reset_suspend>;
+		interrupt-parent = <&pio>;
+		interrupts = <9 IRQ_TYPE_EDGE_FALLING>;
+		focaltech,reset-gpio = <&pio 152 GPIO_ACTIVE_HIGH>;
+		focaltech,avdd-gpio = <&pio 62 GPIO_ACTIVE_HIGH>;
+		focaltech,irq-gpio = <&pio 9 GPIO_ACTIVE_HIGH>;
+		tpd-filter-enable = <0>;
+		tpd-filter-pixel-density = <161>;
+		tpd-filter-custom-prameters = <0 0 0 0 0 0 0 0 0 0 0 0>;
+		tpd-filter-custom-speed = <0 0 0>;
+		focaltech,max-touch-number = <10>;
+		focaltech,display-coords = <0 0 1079 2399>;
+		focaltech,high-res = <1>;
+		status = "okay";
+	};
+};
+
+&i2c5 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	rt9471_chg: rt-swchg@53 {
+		compatible = "richtek,swchg";
+		reg = <0x53>;
+		status = "okay";
+		interrupts-extended = <&pio 4 IRQ_TYPE_LEVEL_LOW>;
+		phys = <&u2port0 PHY_TYPE_USB2>;
+		phy-names = "usb2-phy";
+		usb = <&usb>;
+		hvdcp20_dp_gpio = <&pio 49 GPIO_ACTIVE_HIGH>;
+		tc30_dm_gpio = <&pio 156 GPIO_ACTIVE_HIGH>;
+
+		rt9471 {
+			chg_name = "primary_chg";
+			chg_alias_name = "rt9471_chg";
+			rm-dev-addr = /bits/ 8 <0x53>;
+			rm-name = "rt9471";
+			interrupt-names = "wdt", "chg_mivr", "bc12_done", "vac_ov",
+					  "otg_fault", "chg_rdy", "chg_done",
+					  "aicc_done", "pe_done", "chg_tout",
+					  "rechg", "chg_batov";
+			charger = <&rt9471_chg>;
+			vac_ovp = <14000000>;
+			mivr = <4400000>;
+			aicr = <500000>;
+			cv = <4350000>;
+			ichg = <1500000>;
+			ieoc = <350000>;
+			safe_tmr = <10>;
+			wdt = <40>;
+			mivr_track = <0>;
+			bc12_sel = <0>;
+			en_safe_tmr;
+			en_te;
+			en_qon_rst;
+			bootmode = <&chosen>;
+
+			otg_vbus: usb-otg-vbus {
+				regulator-compatible = "usb-otg-vbus";
+				regulator-name = "usb-otg-vbus";
+				regulator-min-microvolt = <4850000>;
+				regulator-max-microvolt = <5300000>;
+				regulator-min-microamp = <500000>;
+				regulator-max-microamp = <1200000>;
+			};
+		};
+	};
+};
+
+&mtk_ctd {
+	bc12 = <&rt9471_chg>;
+	bc12_sel = <0>;
+	status = "okay";
+};
+
+&charger {
+	charger = <&rt9471_chg>;
+};
+
+&mtk_gauge {
+	charger = <&rt9471_chg>;
+};
+
+&i2c3 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
+	status = "okay";
+
+	nfc_nxp@28 {
+		compatible = "nxp,pn544";
+		reg = <0x28>;
+		nxp,pn544-irq = <&pio 1 GPIO_ACTIVE_HIGH>;
+		nxp,pn544-ven = <&pio 44 GPIO_ACTIVE_HIGH>;
+		nxp,pn544-fw-dwnld = <&pio 10 GPIO_ACTIVE_HIGH>;
+		interrupt-parent = <&pio>;
+		interrupts = <1 IRQ_TYPE_LEVEL_HIGH>;
+		status = "disabled";
+	};
+};
+
+&i2c6 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
+	mediatek,use-open-drain;
+	status = "okay";
+
+	haptic@58 {
+		compatible = "awinic,haptic_nv";
+		reg = <0x58>;
+		reset-gpio = <&pio 159 GPIO_ACTIVE_HIGH>;
+		irq-gpio = <&pio 14 GPIO_ACTIVE_HIGH>;
+		status = "okay";
+	};
+};
+
+&mtk_leds {
+	compatible = "mediatek,disp-leds";
+	status = "okay";
+
+	backlight {
+		led_mode = <4>;
+		gate_enable = <1>;
+		pwm_config = <0 1 0 0 0>;
+		max-brightness = <511>;
+		led-bits = <9>;
+	};
+};
+
+&odm {
+	led6: led@6 {
+		compatible = "mediatek,lcd-backlight";
+		led_mode = <4>;
+		data = <1>;
+		pwm_config = <0 1 0 0 0>;
+		status = "okay";
+	};
+
+	fingerprint: fingerprint {
+		compatible = "tran_fp";
+		interrupt-parent = <&pio>;
+		interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
+		debounce = <13 0>;
+		pinctrl-names = "tran_fp_default", "tran_fp_pin_irq",
+				"tran_fp_irq_pull_down", "tran_fp_reset_high",
+				"tran_fp_reset_low";
+		pinctrl-0 = <&x678b_fingerprint_default>;
+		pinctrl-1 = <&x678b_fingerprint_eint>;
+		pinctrl-2 = <&x678b_fingerprint_eint_pull_down>;
+		pinctrl-3 = <&x678b_fingerprint_rst_one>;
+		pinctrl-4 = <&x678b_fingerprint_rst_zero>;
+		status = "okay";
+	};
+};
+
+&pio {
+	x678b_ctp_pins_default: eintdefault {};
+	x678b_ctp_ts_int_active: int_active {
+		pins_cmd_dat { pinmux = <0x900>; input-enable; };
+	};
+	x678b_ctp_ts_reset_active: reset_active {
+		pins_cmd_dat { pinmux = <0x9800>; output-high; };
+	};
+	x678b_ctp_ts_int_suspend: int_suspend {
+		pins_cmd_dat { pinmux = <0x900>; output-low; };
+	};
+	x678b_ctp_ts_reset_suspend: reset_suspend {
+		pins_cmd_dat { pinmux = <0x9800>; output-low; };
+	};
+
+	x678b_fingerprint_default: fingerprint_default {};
+	x678b_fingerprint_eint: gpio13_eint {
+		pins_cmd_dat { pinmux = <0xd01>; input-enable; bias-disable; };
+	};
+	x678b_fingerprint_eint_pull_down: gpio13_eint_pull_down {
+		pins_cmd_dat { pinmux = <0xd01>; input-enable; bias-pull-down; };
+	};
+	x678b_fingerprint_rst_one: rst_one {
+		pins_cmd_dat { pinmux = <0x600>; output-high; bias-disable; };
+	};
+	x678b_fingerprint_rst_zero: rst_zero {
+		pins_cmd_dat { pinmux = <0x600>; output-low; bias-disable; };
+	};
+
+	x678b_disp_avdd_high: lcm_avdd_out1_gpio {
+		pins_cmd_dat { pinmux = <0x3600>; slew-rate = <1>; output-high; };
+	};
+	x678b_disp_avdd_low: lcm_avdd_out0_gpio {
+		pins_cmd_dat { pinmux = <0x3600>; slew-rate = <1>; output-low; };
+	};
+	x678b_disp_dvdd_high: lcm_dvdd_out1_gpio {
+		pins_cmd_dat { pinmux = <0x3f00>; slew-rate = <1>; output-high; };
+	};
+	x678b_disp_dvdd_low: lcm_dvdd_out0_gpio {
+		pins_cmd_dat { pinmux = <0x3f00>; slew-rate = <1>; output-low; };
+	};
+	x678b_disp_vci_high: lcm_vci_out1_gpio {
+		pins_cmd_dat { pinmux = <0x4000>; slew-rate = <1>; output-high; };
+	};
+	x678b_disp_vci_low: lcm_vci_out0_gpio {
+		pins_cmd_dat { pinmux = <0x4000>; slew-rate = <1>; output-low; };
+	};
+	x678b_disp_rst_high: lcm_rst_out1_gpio {
+		pins_cmd_dat { pinmux = <0x5500>; slew-rate = <1>; output-high; };
+	};
+	x678b_disp_rst_low: lcm_rst_out0_gpio {
+		pins_cmd_dat { pinmux = <0x5500>; slew-rate = <1>; output-low; };
+	};
+	x678b_disp_te: lcm_dsi_te {
+		pins_cmd_dat { pinmux = <0x5301>; };
+	};
+};
+
+/* The stock X678B helper-value array is positional and kept verbatim. */
+#define X678B_DISP_PINS \
+	pinctrl-names = "lcm_avdd_out1_gpio", "lcm_avdd_out0_gpio", \
+			"lcm_dvdd_out1_gpio", "lcm_dvdd_out0_gpio", \
+			"lcm_vci_out1_gpio", "lcm_vci_out0_gpio", \
+			"lcm_rst_out1_gpio", "lcm_rst_out0_gpio", "mode_te_te"; \
+	pinctrl-0 = <&x678b_disp_avdd_high>; \
+	pinctrl-1 = <&x678b_disp_avdd_low>; \
+	pinctrl-2 = <&x678b_disp_dvdd_high>; \
+	pinctrl-3 = <&x678b_disp_dvdd_low>; \
+	pinctrl-4 = <&x678b_disp_vci_high>; \
+	pinctrl-5 = <&x678b_disp_vci_low>; \
+	pinctrl-6 = <&x678b_disp_rst_high>; \
+	pinctrl-7 = <&x678b_disp_rst_low>; \
+	pinctrl-8 = <&x678b_disp_te>
+
+&mtkfb {
+	X678B_DISP_PINS;
+	status = "okay";
+};
+
+&dispsys_config {
+	X678B_DISP_PINS;
+	helper-value = <0 1 1 1 1 0 1 0 0 0 0 0 1 0 1 1 1 1 0 1 1 1 0 1 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1 1 0 1 0 0 0 0>;
+	status = "okay";
+};
+#undef X678B_DISP_PINS
+
+&dsi_te {
+	interrupt-parent = <&pio>;
+	interrupts = <83 IRQ_TYPE_EDGE_RISING>;
+	status = "disabled";
+};
+
+&dsi0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	x678b_panel: panel1@0 {
+		compatible = "nt37703,fhdp,dsi,vdo,tm,panda,x678b";
+		reg = <0>;
+		avdd-gpios = <&pio 54 GPIO_ACTIVE_HIGH>;
+		dvdd-gpios = <&pio 63 GPIO_ACTIVE_HIGH>;
+		vci-gpios = <&pio 64 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&pio 85 GPIO_ACTIVE_HIGH>;
+		gate-ic = <0x12df>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&x678b_ctp_pins_default>;
+		status = "okay";
+
+		port {
+			x678b_panel_in: endpoint {
+				remote-endpoint = <&x678b_dsi_out>;
+			};
+		};
+	};
+
+	ports {
+		port {
+			x678b_dsi_out: endpoint {
+				remote-endpoint = <&x678b_panel_in>;
+			};
+		};
+	};
+};
+
+&spi0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	fingerprint@0 {
+		compatible = "tran_fp";
+		reg = <0>;
+		spi-max-frequency = <27000000>;
+		irq-gpio = <13>;
+		irq-gpio-std = <&pio 13 GPIO_ACTIVE_HIGH>;
+		reset-gpio = <6>;
+		reset-gpio-std = <&pio 6 GPIO_ACTIVE_HIGH>;
+		tran,gpio_pwr = <65>;
+		tran,gpio_pwr-std = <&pio 65 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "tran_fp_default", "tran_fp_pin_irq",
+				"tran_fp_irq_pull_down", "tran_fp_reset_high",
+				"tran_fp_reset_low";
+		pinctrl-0 = <&x678b_fingerprint_default>;
+		pinctrl-1 = <&x678b_fingerprint_eint>;
+		pinctrl-2 = <&x678b_fingerprint_eint_pull_down>;
+		pinctrl-3 = <&x678b_fingerprint_rst_one>;
+		pinctrl-4 = <&x678b_fingerprint_rst_zero>;
+		status = "okay";
+	};
+};

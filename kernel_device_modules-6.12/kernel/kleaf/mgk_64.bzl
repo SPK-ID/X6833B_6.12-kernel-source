@@ -5055,3 +5055,39 @@ def _rs4_lts_adjust():
                 mgk_64_kleaf_device_modules.remove(t)
 
 _rs4_lts_adjust()
+
+def _x678b_board_modules():
+    # X678B (Infinix, MT6789): NT37703 TM Panda panel + FocalTech FT3519 touch +
+    # RT9471 charger. Guarded by its own overlay so X6833B is untouched.
+    if "x678b_mt6789_overlay.config" in DEFCONFIG_OVERLAYS.split(" "):
+        add = [
+            "//kernel_device_modules-{}/drivers/gpu/drm/panel:panel-nt37703-fhdp-dsi-vdo-tm-panda-x678b".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/input/touchscreen/focaltech/ft3519:focaltech_ts_ft3519".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/power/supply:rt9471".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/input/fingerprint/tran_common_v2:tran_fp_v2".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/sd_tray:sd_tray".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/tnek:tnek".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/tkv:tkv".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/tkv:tkv_recovery".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/rhi:tran_rhi".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/read_ahead:read_ahead".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/monitor:tran_perf_util".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/monitor:transsion_resmonitor".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/tranlog:transsion_tranlog".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/camera:trancam_driver_elapsedtime".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/transsion/shrink_slabd:shrink_slabd".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/mediatek/pmsr:spmtwam".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/mediatek/usb/c2k_usb:c2k_usb_f_via_gps".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/mediatek/usb/c2k_usb:c2k_usb_f_via_pcv".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/power/supply/tran_common_class:tran_common_class".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/power/supply/prop_ta_class:prop_ta_class".format(kernel_version),
+            "//kernel_device_modules-{}/sound/soc/codecs/fs1599:snd-soc-fs1599".format(kernel_version),
+            "//kernel_device_modules-{}/sound/soc/codecs/richtek:richtek_spm_cls".format(kernel_version),
+            "//kernel_device_modules-{}/sound/soc/codecs/richtek:snd-soc-rt5512".format(kernel_version),
+            "//kernel_device_modules-{}/sound/soc/codecs/tfa98xx:snd-soc-tfa98xx".format(kernel_version),
+        ]
+        for m in add:
+            if m not in mgk_64_kleaf_device_modules:
+                mgk_64_kleaf_device_modules.append(m)
+
+_x678b_board_modules()

@@ -1,0 +1,28 @@
+# X678B development build: use one configuration for the image and modules.
+CONFIG_LOCALVERSION="-x678b-dev"
+# CONFIG_LOCALVERSION_AUTO is not set
+# CONFIG_KSU is not set
+# CONFIG_RUST is not set
+# CONFIG_AUTOFDO_CLANG is not set
+# CONFIG_LTO_CLANG is not set
+CONFIG_LTO_NONE=y
+# CONFIG_GENDWARFKSYMS is not set
+CONFIG_GENKSYMS=y
+CONFIG_DEBUG_INFO_NONE=y
+# CONFIG_DEBUG_INFO_BTF is not set
+CONFIG_MODULES=y
+CONFIG_MODVERSIONS=y
+CONFIG_MODULE_SIG=y
+CONFIG_MODULE_SIG_ALL=y
+
+# Reflex calls internal cpufreq and scheduler functions; match the KJ7 build.
+CONFIG_CPU_FREQ_GOV_REFLEX=y
+
+# X678B display and touch: NT37703 TM Panda panel and FocalTech FT3519.
+CONFIG_DRM_PANEL_NT37703_FHDP_DSI_VDO_TM_PANDA_X678B=m
+CONFIG_TOUCHSCREEN_FTS_FT3519=m
+# Goodix is not fitted on X678B.
+# CONFIG_TOUCHSCREEN_GT9XX is not set
+# CONFIG_TOUCHSCREEN_GT9886 is not set
+# CONFIG_TOUCHSCREEN_GT9896S is not set
+# rt9471 has no Kconfig entry; it is built through the Bazel target only.

@@ -1,0 +1,36 @@
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+
+/* Initial X678B overlay, derived from the stock X678B dtbo partition. */
+&{/} {
+	model-external-name = "Infinix X678B";
+};
+
+/* X678B uses UFS for internal storage. Leave the SD controller available. */
+&mmc0 {
+	status = "disabled";
+};
+
+&mmc1 {
+	cd-gpios = <&pio 7 GPIO_ACTIVE_HIGH>;
+};
+
+&mt6358_vemc_reg {
+	regulator-always-on;
+};
+
+/* Leave both start addresses unset for the LK-updated 5.10 cells. */
+&sspm {
+	sspm_res_ram_start = <0>;
+	sspm_res_ram_size = <0x110000>;
+};
+
+/* Select the X678B Kinibi driver instead of the dummy binding. */
+&mobicore {
+	trustonic,real-drv = <1>;
+};
+
+#include "x678b_gauge.dtsi"
+#include "x678b_peripherals.dtsi"

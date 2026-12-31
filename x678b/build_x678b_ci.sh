@@ -8,6 +8,7 @@
 #   x678b/build_x678b_ci.sh --only panel-nt37703 focaltech_ts_ft3519 rt9471
 #   x678b/build_x678b_ci.sh
 set -eo pipefail
+set -x
 SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 KWS=""; MWS=""; JOBS="$(nproc 2>/dev/null || echo 4)"; ONLY=()
 while [[ $# -gt 0 ]]; do
@@ -34,8 +35,10 @@ export OUT_DIR="out/x678b/KLEAF_OBJ" DIST_DIR="out/x678b/KLEAF_OBJ/dist"
 export DEFCONFIG_OVERLAYS="entry_level.config x678b_mt6789_overlay.config"
 export PROJECT="mgk_64_k612" ARCH="arm64" MODE="ack"
 export SANDBOX_ARGS="--allow_yanked_versions=all --check_direct_dependencies=off --keep_going"
-set -e
+set +e
+set -x
 source "${DEVICE_MODULES_DIR}/kernel/kleaf/_setup_env.sh"
+set -e
 export KERNEL_VERSION=common-6.12
 build_scope=internal; [[ -d "vendor/mediatek/tests/kernel" ]] || build_scope=customer
 KLEAF_OUT=("--output_root=${OUT_DIR}" "--output_base=${OUT_DIR}/bazel/output_user_root/output_base")

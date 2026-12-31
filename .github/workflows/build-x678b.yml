@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     env:
-      X678B_BSP_OVERLAYS: 'entry_level.config x678b_mt6789_overlay.config'
+      X6833B_BSP_OVERLAYS: 'entry_level.config x678b_mt6789_overlay.config'
       GIT_TERMINAL_PROMPT: '0'
     steps:
       - name: Check out the port

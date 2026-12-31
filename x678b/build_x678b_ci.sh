@@ -7,7 +7,7 @@
 # Examples:
 #   x678b/build_x678b_ci.sh --only panel-nt37703 focaltech_ts_ft3519 rt9471
 #   x678b/build_x678b_ci.sh
-set -euo pipefail
+set -eo pipefail
 SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 KWS=""; MWS=""; JOBS="$(nproc 2>/dev/null || echo 4)"; ONLY=()
 while [[ $# -gt 0 ]]; do
